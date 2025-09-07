@@ -1,4 +1,5 @@
+import menu.MenuHandler
 
 fun main() {
-    println("Hello World")
+    MenuHandler.startMainMenu()
 }
