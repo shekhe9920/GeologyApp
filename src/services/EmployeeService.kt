@@ -16,8 +16,71 @@ object EmployeeService {
      * Adds a new employee (from user input).
      */
     fun addEmployeeFromUserInput() {
-        // TODO: Prompt for name, ID, phone, hourly wage, etc.
-        // TODO: Validate and add to employees list
+        println("\n----- Add New Employee -----")
+
+        // Cheking if there are any available location to add this new employee:
+        val allocations = LocationService.getAll()
+        if (allocations.isEmpty()) {
+            println("No available locations to assign!")
+            return
+        }
+
+        println("Choose a location(s) for the employee(s) (comma-separated numbers): ")
+        for (i in allocations.indices) {
+            val loc = allocations[i]
+            println("${i + 1}. ${loc.name}")
+        }
+
+        val locationIndexes = readlnOrNull()
+            ?.split(",")
+            ?.mapNotNull { it.trim().toIntOrNull()?.minus(1) }
+            ?.filter { it in allocations.indices }
+            ?: return
+
+        val selectedLocation = locationIndexes.map { allocations[it] }.toMutableList()
+
+        println("Enter the first name: ")
+        val fName = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
+
+        println("Enter the last name: ")
+        val lName = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
+
+        println("Enter the phone number: ")
+        val phone = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
+
+        // work schedule:
+        val days = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday")
+        val schedule = mutableMapOf<String, String>()
+        for (day in days) {
+            println("Enter work hours for $day (e.g., 08:00–16:00), or leave blank if not working:")
+            val hours = readlnOrNull()?.takeIf { it.isNotBlank() }
+            if (hours != null) {
+                schedule[day] = hours
+            }
+        }
+
+        println("Enter the hourly wage: ")
+        val hWage = readlnOrNull()?.toDoubleOrNull()?.takeIf { it > 0 } ?: return
+
+        val id = java.util.UUID.randomUUID().toString()
+
+        val employee = Employee(
+            id,fName, lName, phone,
+            selectedLocation, schedule, hWage
+        )
+
+        addEmployee(employee)
+    }
+
+    fun addEmployee(employee: Employee): Boolean {
+        if (searchEmployeeByFullName(employee.firstName, employee.lastName)) {
+            println("A employee with this first and last name already exists!")
+            return false
+        }
+
+        employees.add(employee)
+        println("Employee with the id='${employee.id}' added successfully!")
+        return true
     }
 
     /**
@@ -86,6 +149,16 @@ object EmployeeService {
     fun searchEmployeeById(employeeId: String): Boolean {
         for (employee in employees) {
             if (employee.id == employeeId) {
+                return true
+            }
+        }
+
+        return false
+    }
+
+    fun searchEmployeeByFullName(fName: String, lName: String): Boolean {
+        for (employee in employees) {
+            if (employee.firstName == fName && employee.lastName == lName) {
                 return true
             }
         }
