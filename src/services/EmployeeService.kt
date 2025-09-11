@@ -87,7 +87,72 @@ object EmployeeService {
      * Updates an existing employee (selected by user).
      */
     fun updateEmployee() {
-        // TODO: Allow updating phone, working hours, locations, etc.
+        if (employees.isEmpty()) {
+            println("No employees found. Nothing to update!")
+            return
+        }
+        println("Please enter the ID of the employee you want to update: ")
+        val id = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
+        val employee = employees.find { it.id == id } ?: return
+
+        println("\n----- Update Employee -----")
+        println("What do you want to update?")
+        println("1. Name")
+        println("2. Phone")
+        println("3. Location")
+        println("4. Work schedule")
+        println("5. Hourly wage")
+        print("Please enter a number from the options above: ")
+        when (readlnOrNull()?.trim()) {
+            "1" -> {
+                println("Enter new first name (leave blank to keep '${employee.firstName}'): ")
+                val newFirst = readlnOrNull()?.takeIf { it.isNotBlank() } ?: employee.firstName
+
+                println("Enter new last name (leave blank to keep '${employee.lastName}'): ")
+                val newLast = readlnOrNull()?.takeIf { it.isNotBlank() } ?: employee.lastName
+
+                // check for duplicates before accepting the new name
+                if (searchEmployeeByFullName(newFirst, newLast)) {
+                    println("An employee with that full name already exists!")
+                    return
+                }
+
+                val updatedName = employee.copy(firstName = newFirst, lastName = newLast)
+                employees[employees.indexOf(employee)] = updatedName
+                println(" Name updated successfully!")
+
+            }
+
+            "2" -> {
+                println("Enter new phone number: ")
+                val newPhone = readlnOrNull()?.takeIf { it.isNotBlank() } ?: employee.phone
+
+                // check if the phone number exists:
+                if (employees.any { it.phone == newPhone && it.id != employee.id }) {
+                    println("An employee with that phone number already exists!")
+                    return
+                }
+                val updatedEmployee = employee.copy(phone = newPhone)
+                employees[employees.indexOf(employee)] = updatedEmployee
+                println("Phone number updated successfully to ${employee.phone}")
+            }
+
+            "3" -> {
+                // TODO: implement 'update location'
+            }
+
+            "4" -> {
+                // TODO: implement 'update work schedule'
+            }
+
+            "5" -> {
+                println("Enter the new hourly wage for ${employee.firstName} ${employee.lastName}: ")
+                val newHourlyWage = readlnOrNull()?.toDoubleOrNull()?.takeIf { it > 0 } ?: return
+                println("Hourly wage updated successfully to: $newHourlyWage")
+            }
+
+            else -> println("Invalid selection!")
+        }
     }
 
     /**
@@ -146,7 +211,7 @@ object EmployeeService {
      * Sorts employees alphabetically by last name.
      */
     fun sortEmployeesByLastName(): Boolean {
-        if (employees.size < 0) {
+        if (employees.isEmpty()) {
             println("No Employees found. Nothing to sort!")
             return false
         }
