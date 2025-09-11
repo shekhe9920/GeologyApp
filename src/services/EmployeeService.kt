@@ -95,6 +95,21 @@ object EmployeeService {
      */
     fun deleteEmployee() {
         // TODO: Let user pick and remove an employee from the list
+        println("\n----- Remove A Employee -----")
+        println("Enter the id of the employee to remove: ")
+        val id = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
+
+        if (!searchEmployeeById(id)) {
+            println("No employee with the id='${id}' exists!")
+            return
+        }
+
+        val removed = employees.removeIf { it.id == id }
+        if (removed) {
+            println("Employee with the id='${id}' removed successfully!")
+        } else {
+            println("Failed to remove employee with the id='${id}'.")
+        }
     }
 
     /**
