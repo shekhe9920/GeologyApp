@@ -94,7 +94,6 @@ object EmployeeService {
      * Deletes an employee.
      */
     fun deleteEmployee() {
-        // TODO: Let user pick and remove an employee from the list
         println("\n----- Remove A Employee -----")
         println("Enter the id of the employee to remove: ")
         val id = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
@@ -116,7 +115,31 @@ object EmployeeService {
      * Lists all employees.
      */
     fun listEmployees() {
-        // TODO: Print details of all employees
+        if (employees.isEmpty()) {
+            println("No employees available!")
+            return
+        }
+
+        println("\n----- All Employees -----")
+        var index = 0
+        for (employee in employees) {
+            println("${++index}. Full name: ${employee.firstName} ${employee.lastName}")
+            println("   ID: ${employee.id}")
+            println("   Phone number: ${employee.phone}")
+            println("   Hourly wage: ${employee.hourlyWage} NOK")
+
+            // show location names
+            val locationNames = employee.locations.joinToString(", ") { it.name }
+            println("   Locations: $locationNames")
+
+            // show work schedule
+            println("   Work schedule:")
+            for ((day, hours) in employee.workSchedule) {
+                println("     - $day: $hours")
+            }
+
+            println() // extra line between employees
+        }
     }
 
     /**
