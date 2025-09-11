@@ -6,7 +6,7 @@ import models.Location
  * Service class for managing geological locations.
  * Handles creation, updating, deletion, and listing of locations.
  */
-class LocationService {
+object LocationService {
 
     private val locations = mutableListOf<Location>()
 

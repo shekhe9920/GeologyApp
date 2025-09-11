@@ -203,8 +203,6 @@ object MineralService {
             return
         }
 
-
-
         println("\n----- Filter Minerals -----")
         println("What do you want to filter by?")
         println("1. Name")
