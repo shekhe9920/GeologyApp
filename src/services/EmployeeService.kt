@@ -2,6 +2,7 @@ package services
 
 import models.Employee
 import models.Location
+import services.LocationService.listLocations
 
 /**
  * Service class for managing employees (geologists).
@@ -73,7 +74,8 @@ object EmployeeService {
     }
 
     fun addEmployee(employee: Employee): Boolean {
-        if (searchEmployeeByFullName(employee.firstName, employee.lastName)) {
+        val employee = searchEmployeeByFullName(employee.firstName, employee.lastName)
+        if (employee == null) {
             println("A employee with this first and last name already exists!")
             return false
         }
@@ -93,7 +95,7 @@ object EmployeeService {
         }
         println("Please enter the ID of the employee you want to update: ")
         val id = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
-        val employee = employees.find { it.id == id } ?: return
+        val employee = searchEmployeeById(id) ?: return
 
         println("\n----- Update Employee -----")
         println("What do you want to update?")
@@ -112,7 +114,7 @@ object EmployeeService {
                 val newLast = readlnOrNull()?.takeIf { it.isNotBlank() } ?: employee.lastName
 
                 // check for duplicates before accepting the new name
-                if (searchEmployeeByFullName(newFirst, newLast)) {
+                if (searchEmployeeByFullName(newFirst, newLast) == null) {
                     println("An employee with that full name already exists!")
                     return
                 }
@@ -163,7 +165,8 @@ object EmployeeService {
         println("Enter the id of the employee to remove: ")
         val id = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
 
-        if (!searchEmployeeById(id)) {
+        val employee = searchEmployeeById(id)
+        if (employee == null) {
             println("No employee with the id='${id}' exists!")
             return
         }
@@ -235,38 +238,83 @@ object EmployeeService {
     /**
      * Calculates and prints monthly salary for a selected employee.
      */
-    fun calculateMonthlySalaryForEmployee() {
-        // TODO: Ask for employee and calculate based on hours and hourly rate
+    fun calculateMonthlySalaryForEmployee(id: String): Double {
+        val employee = searchEmployeeById(id)
+        if (employee == null) {
+            println("Employee not found.")
+            return 0.0
+        }
+
+        // the total days the employee works
+        val workingDays = employee.workSchedule.size
+
+        // "08:00–16:00"
+        val hoursPerDay = 8
+
+        val totalHours = workingDays * hoursPerDay
+        val monthlySalary = totalHours * employee.hourlyWage
+
+        return monthlySalary
     }
 
     /**
      * Calculates and prints monthly salaries for all employees.
      */
     fun calculateMonthlySalariesForAll() {
-        // TODO: Loop through all employees and show salary
+        println("\n----- Retrieve Monthly Salaries -----")
+        println("Select one of these two options:")
+        println("1. Specific employee")
+        println("2. All employees")
+        print("Please enter a number from the options above: ")
+
+        when(readlnOrNull()?.trim()) {
+            "1" -> {
+                println("Enter the ID of the employee: ")
+                val id = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
+                val employee = searchEmployeeById(id)
+                if (employee == null) {
+                    println("No employee found with ID: $id")
+                    return
+                }
+
+                val monthlySalary = calculateMonthlySalaryForEmployee(id)
+                println("\t The monthly salary of ${employee.firstName} ${employee.lastName}: $monthlySalary")
+            }
+
+            "2" -> {
+                println("Monthly salary of all employees: ")
+                for (employee in employees) {
+                    println(" (${employee.id}) ${employee.firstName} ${employee.lastName}: " +
+                            "${calculateMonthlySalaryForEmployee(employee.id)}")
+
+                }
+            }
+
+            else -> println("Invalid selection!")
+        }
     }
 
     /**
      * Checks if an employee with given ID already exists.
      */
-    fun searchEmployeeById(employeeId: String): Boolean {
+    fun searchEmployeeById(employeeId: String): Employee? {
         for (employee in employees) {
             if (employee.id == employeeId) {
-                return true
+                return employee
             }
         }
 
-        return false
+        return null
     }
 
-    fun searchEmployeeByFullName(fName: String, lName: String): Boolean {
+    fun searchEmployeeByFullName(fName: String, lName: String): Employee? {
         for (employee in employees) {
             if (employee.firstName == fName && employee.lastName == lName) {
-                return true
+                return employee
             }
         }
 
-        return false
+        return null
     }
 
     /**
