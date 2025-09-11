@@ -16,7 +16,31 @@ object MineralService {
      * Prompts the user for input and validates fields.
      */
     fun addMineralFromUserInput() {
-        // TODO
+        println("\n----- Add New Mineral -----")
+
+        println("Enter the name: ")
+        val name = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
+
+        println("Enter the luster: ")
+        val luster = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
+
+        println("Enter the color: ")
+        val color = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
+
+        println("Enter the hardness: (0.0)")
+        val hardness = readlnOrNull()?.toDoubleOrNull()
+        if (hardness == null || hardness < 0) {
+            println("Invalid hardness!")
+            return
+        }
+
+        println("Enter the fracture: ")
+        val fracture = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
+
+        val mineral = Mineral(name, luster, color, hardness, fracture)
+        minerals.add(mineral)
+
+        println("Mineral '${mineral.name}' added successfully!")
     }
 
     /**
