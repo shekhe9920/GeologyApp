@@ -128,28 +128,127 @@ object MineralService {
      * Deletes a mineral from the list.
      */
     fun deleteMineral() {
-        // TODO
+        if (minerals.isEmpty()) {
+            println("No minerals found. Nothing to delete!")
+            return
+        }
+
+        println("\n----- Delete Mineral -----")
+        listMinerals()
+
+        print("Choose a mineral number to delete: ")
+        val index = readlnOrNull()?.toIntOrNull()?.minus(1)
+
+        if (index == null || index !in minerals.indices) {
+            println("Invalid selection!")
+            return
+        }
+
+        val selected = minerals[index]
+
+        println("Are you sure you want to delete ${selected.name}?: " +
+                "(yes/no) ")
+        if (readlnOrNull()?.trim() == "yes") {
+            minerals.remove(selected)
+        } else {
+            println("Cancelling...")
+            return
+        }
+
+        println("Delete success!")
     }
 
     /**
      * Lists all minerals.
      */
-    fun listMinerals() {
-        // TODO
+    fun listMinerals(list: List<Mineral> = minerals) {
+        if (minerals.isEmpty()) {
+            println("No minerals found. Nothing to list!")
+            return
+        }
+
+        println("\n----- Registered Minerals -----")
+        var index = 0
+        for (mineral in list) {
+            println("${++index}.  " +
+                    "Location: ${mineral.name} " +
+                    "Luster: ${mineral.luster} " +
+                    "Color: ${mineral.color}" +
+                    "Hardness: ${mineral.hardness} " +
+                    "Fracture: ${mineral.fracture}"
+            )
+        }
     }
 
     /**
      * Sorts minerals alphabetically by name.
      */
-    fun sortMineralsByName() {
-        // TODO
+    fun sortMineralsByName(): Boolean {
+        if (minerals.isEmpty()) {
+            println("No minerals to sort.")
+            return false
+        }
+
+        minerals.sortBy { it.name.lowercase() }
+        println("✅ Minerals sorted alphabetically by name.")
+        return true
     }
 
     /**
      * Filters minerals based on user input (name, color, hardness, fracture).
      */
     fun filterMinerals() {
-        // TODO
+        if (minerals.isEmpty()) {
+            println("No minerals found. Nothing to filter!")
+            return
+        }
+
+
+
+        println("\n----- Filter Minerals -----")
+        println("What do you want to filter by?")
+        println("1. Name")
+        println("2. Color")
+        println("3. Hardness")
+        println("4. Fracture")
+        print("Please enter a number from the options above: ")
+        val result: List<Mineral> = when (readlnOrNull()?.trim()) {
+            "1" -> {
+                println("Enter a name to filter by: ")
+                val name = readlnOrNull() ?: return
+                minerals.filter { it.name.equals(name, true) }
+            }
+
+            "2" -> {
+                println("Enter a color to filter by: ")
+                val color = readlnOrNull() ?: return
+                minerals.filter { it.color.equals(color, true) }
+            }
+
+            "3" -> {
+                println("Enter a hardness to filter by (1.0 to 10.0): ")
+                val hardness = readlnOrNull()?.toDoubleOrNull()
+                if (hardness != null && hardness in 1.0..10.0) {
+                    minerals.filter { it.hardness == hardness }
+                } else {
+                    println("Invalid hardness!")
+                    return
+                }
+            }
+
+            "4" -> {
+                println("Enter the fracture to filter by: ")
+                val fracture = readlnOrNull() ?: return
+                minerals.filter { it.fracture.equals(fracture, true) }
+            }
+
+            else -> {
+                println("Invalid selection!")
+                return
+            }
+        }
+
+        listMinerals(result)
     }
 
     /**
@@ -169,4 +268,9 @@ object MineralService {
      * Returns the internal list of minerals (read-only).
      */
     fun getAll(): List<Mineral> = minerals
+
+    /**
+     * Clears all the minerals.
+     */
+    fun clearAll() = minerals.clear()
 }
