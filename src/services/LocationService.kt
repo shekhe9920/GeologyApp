@@ -163,7 +163,7 @@ class LocationService {
      */
     fun addLocation(location: Location): Boolean {
         // Check if name already exists (case-insensitive)
-        if (searchLocation(location.name)) {
+        if (searchLocationByName(location.name)) {
             println("This location '${location.name}' already exists.'")
             return false
         }
@@ -200,7 +200,7 @@ class LocationService {
      * @param locationName The name of the location to search for.
      * @return true if found, false otherwise.
      */
-    fun searchLocation(locationName: String): Boolean {
+    fun searchLocationByName(locationName: String): Boolean {
         for (location in locations) {
             if (location.name.equals(locationName, ignoreCase = true)) {
                 return true

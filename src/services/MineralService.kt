@@ -38,9 +38,19 @@ object MineralService {
         val fracture = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
 
         val mineral = Mineral(name, luster, color, hardness, fracture)
-        minerals.add(mineral)
+        addMineral(mineral)
+    }
 
+    fun addMineral(mineral: Mineral): Boolean {
+        // check if the name of the mineral already exists
+        if (searchMineralByName(mineral.name)) {
+            println("This mineral '${mineral.name}' already exists.'")
+            return false
+        }
+
+        minerals.add(mineral)
         println("Mineral '${mineral.name}' added successfully!")
+        return true
     }
 
     /**
@@ -81,8 +91,14 @@ object MineralService {
     /**
      * Searches for a mineral by name and displays its information.
      */
-    fun searchMineralByName() {
-        // TODO
+    fun searchMineralByName(mineralName: String): Boolean {
+        for (mineral in minerals) {
+            if (mineral.name.equals(mineralName, ignoreCase = true)) {
+                return true
+            }
+        }
+
+        return false
     }
 
     /**
