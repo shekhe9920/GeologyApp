@@ -180,6 +180,39 @@ object EmployeeService {
         }
     }
 
+    fun listEmployeesByLocation() {
+        val locations = LocationService.getAll()
+        if (locations.isEmpty()) {
+            println("No locations available.")
+            return
+        }
+
+        println("Select a location:")
+        for ((i, loc) in locations.withIndex()) {
+            println("${i + 1}. ${loc.name}")
+        }
+
+        val index = readlnOrNull()?.toIntOrNull()?.minus(1)
+        if (index == null || index !in locations.indices) {
+            println("Invalid selection.")
+            return
+        }
+
+        val selectedLocation = locations[index]
+        val employees = getEmployeesByLocation(selectedLocation)
+
+        if (employees.isEmpty()) {
+            println("No employees found at '${selectedLocation.name}'.")
+            return
+        }
+
+        println("\nEmployees at ${selectedLocation.name}:")
+        employees.forEachIndexed { i, emp ->
+            println("${i + 1}. ${emp.firstName} ${emp.lastName} (${emp.id})")
+        }
+    }
+
+
     /**
      * Sorts employees alphabetically by last name.
      */
@@ -202,7 +235,15 @@ object EmployeeService {
             return emptyList()
         }
 
-        return employees.filter { it.locations.equals(location) }
+        val filteredEmployees = mutableListOf<Employee>()
+
+        for (employee in employees) {
+            if (employee.locations.contains(location)) {
+                filteredEmployees.add(employee)
+            }
+        }
+
+        return filteredEmployees
     }
 
     /**
