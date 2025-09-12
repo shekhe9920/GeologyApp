@@ -2,7 +2,8 @@ package services
 
 import models.Employee
 import models.Location
-import services.LocationService.listLocations
+import utils.INVALID_SELECTION
+import utils.SELECT_OPTION
 
 /**
  * Service class for managing employees (geologists).
@@ -109,7 +110,7 @@ object EmployeeService {
         println("3. Location")
         println("4. Work schedule")
         println("5. Hourly wage")
-        print("Please enter a number from the options above: ")
+        print(SELECT_OPTION)
         val updated: Employee? = when (readlnOrNull()?.trim()) {
             "1" -> EmployeeUpdater.updateName(employee)
             "2" -> EmployeeUpdater.updatePhone(employee)
@@ -117,7 +118,7 @@ object EmployeeService {
             "4" -> EmployeeUpdater.updateWorkSchedule(employee)
             "5" -> EmployeeUpdater.updateHourlyWage(employee)
             else -> {
-                println("Invalid selection!")
+                println(INVALID_SELECTION)
                 return
             }
         }
@@ -276,7 +277,7 @@ object EmployeeService {
         println("Select one of these two options:")
         println("1. Specific employee")
         println("2. All employees")
-        print("Please enter a number from the options above: ")
+        print(SELECT_OPTION)
 
         when(readlnOrNull()?.trim()) {
             "1" -> {
@@ -301,7 +302,7 @@ object EmployeeService {
                 }
             }
 
-            else -> println("Invalid selection!")
+            else -> println(INVALID_SELECTION)
         }
     }
 

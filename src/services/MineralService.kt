@@ -1,6 +1,8 @@
 package services
 
 import models.Mineral
+import utils.INVALID_SELECTION
+import utils.SELECT_OPTION
 
 /**
  * Service class for managing minerals.
@@ -69,7 +71,7 @@ object MineralService {
         val index = readlnOrNull()?.toIntOrNull()?.minus(1)
 
         if (index == null || index !in minerals.indices) {
-            println("Invalid selection!")
+            println(INVALID_SELECTION)
             return
         }
         val selected = minerals[index]
@@ -80,7 +82,7 @@ object MineralService {
         println("3. Color")
         println("4. Hardness")
         println("5. Fracture")
-        print("Please enter a number from the options above: ")
+        print(SELECT_OPTION)
         when (readlnOrNull()?.trim()) {
             "1" -> {
                 println("Enter a new name: ")
@@ -117,7 +119,7 @@ object MineralService {
                 minerals[index] = selected.copy(fracture = newFracture)
             }
 
-            else -> println("Invalid selection!")
+            else -> println(INVALID_SELECTION)
         }
 
         println("Mineral '${minerals[index].name}' updated successfully!")
@@ -140,7 +142,7 @@ object MineralService {
         val index = readlnOrNull()?.toIntOrNull()?.minus(1)
 
         if (index == null || index !in minerals.indices) {
-            println("Invalid selection!")
+            println(INVALID_SELECTION)
             return
         }
 
@@ -209,7 +211,7 @@ object MineralService {
         println("2. Color")
         println("3. Hardness")
         println("4. Fracture")
-        print("Please enter a number from the options above: ")
+        print(SELECT_OPTION)
         val result: List<Mineral> = when (readlnOrNull()?.trim()) {
             "1" -> {
                 println("Enter a name to filter by: ")
@@ -241,7 +243,7 @@ object MineralService {
             }
 
             else -> {
-                println("Invalid selection!")
+                println(INVALID_SELECTION)
                 return
             }
         }

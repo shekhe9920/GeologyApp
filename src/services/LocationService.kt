@@ -1,5 +1,7 @@
 package services
 
+import utils.SELECT_OPTION
+import utils.INVALID_SELECTION
 import models.Location
 
 /**
@@ -27,7 +29,7 @@ object LocationService {
         val index = readlnOrNull()?.toIntOrNull()?.minus(1)
 
         if (index == null || index !in locations.indices) {
-            println("Invalid selection!")
+            println(INVALID_SELECTION)
             return
         }
         val selected = locations[index]
@@ -37,7 +39,7 @@ object LocationService {
         println("2. Description")
         println("3. Latitude")
         println("4. Longitude")
-        print("Please enter a number from the options above: ")
+        print(SELECT_OPTION)
         when (readlnOrNull()?.trim()) {
             "1" -> {
                 println("Enter a new name: ")
@@ -58,7 +60,7 @@ object LocationService {
                 if (newLat != null && newLat in -90.0..90.0) {
                     locations[index] = selected.copy(latitude = newLat)
                 } else {
-                    println("Invalid latitude!")
+                    println(INVALID_SELECTION)
                 }
 
             }
@@ -74,7 +76,7 @@ object LocationService {
 
             }
 
-            else -> println("Invalid selection!")
+            else -> println(INVALID_SELECTION)
         }
 
         println("Location updated successfully! :D")
@@ -102,7 +104,7 @@ object LocationService {
         val index = readlnOrNull()?.toIntOrNull()?.minus(1)
 
         if (index == null || index !in locations.indices) {
-            println("Invalid selection!")
+            println(INVALID_SELECTION)
             return
         }
 

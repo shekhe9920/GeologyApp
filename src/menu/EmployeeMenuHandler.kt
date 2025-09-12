@@ -1,5 +1,7 @@
 package menu
 
+import utils.SELECT_OPTION
+import utils.INVALID_SELECTION
 import services.EmployeeService
 
 /**
@@ -8,9 +10,6 @@ import services.EmployeeService
  * This object acts as a submenu under the main menu.
  */
 object EmployeeMenuHandler {
-
-    const val SELECT_OPTION = "Please select an option: "
-    const val INVALID_SELECTION = "Invalid selection!"
 
     /**
      * Displays and handles the employee management submenu.
