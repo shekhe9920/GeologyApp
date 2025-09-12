@@ -18,9 +18,9 @@ object MenuHandler {
             print("Choose an option: ")
 
             when (readlnOrNull()?.trim()) {
-                "1" -> employeeMenu()
-                "2" -> locationMenu()
-                "3" -> mineralMenu()
+                "1" -> EmployeeMenuHandler.employeeMenu()
+                "2" -> LocationMenuHandler.locationMenu()
+                "3" -> MineralMenuHandler.mineralMenu()
                 "0" -> {
                     println("Exiting program. Goodbye!")
                     return
@@ -30,27 +30,5 @@ object MenuHandler {
         }
     }
 
-    /**
-     * Displays and handles the employee management submenu.
-     * Includes options for listing, adding, updating, and deleting employees.
-     */
-    private fun employeeMenu() {
-        // TODO: Implement employee options (list, add, update, delete)
-    }
 
-    /**
-     * Displays and handles the location management submenu.
-     * Includes options for listing, adding, updating, and deleting locations.
-     */
-    private fun locationMenu() {
-        // TODO: Implement location options (list, add, update, delete)
-    }
-
-    /**
-     * Displays and handles the mineral management submenu.
-     * Includes options for listing, adding, filtering, sorting, and deleting minerals.
-     */
-    private fun mineralMenu() {
-        // TODO: Implement mineral options (list, add, filter, sort, delete)
-    }
 }
