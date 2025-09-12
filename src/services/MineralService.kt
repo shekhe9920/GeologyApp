@@ -1,8 +1,6 @@
 package services
 
 import models.Mineral
-import utils.INVALID_SELECTION
-import utils.SELECT_OPTION
 
 /**
  * Service class for managing minerals.
@@ -13,39 +11,10 @@ object MineralService {
     // Internal storage of minerals
     private val minerals = mutableListOf<Mineral>()
 
-    /**
-     * Adds a new mineral to the list.
-     * Prompts the user for input and validates fields.
-     */
-    fun addMineralFromUserInput() {
-        println("\n----- Add New Mineral -----")
-
-        println("Enter the name: ")
-        val name = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
-
-        println("Enter the luster: ")
-        val luster = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
-
-        println("Enter the color: ")
-        val color = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
-
-        println("Enter the hardness: (1.0 to 10.0)")
-        val hardness = readlnOrNull()?.toDoubleOrNull()
-        if (hardness == null || hardness !in 1.0..10.0) {
-            println("Hardness must be between 1.0 and 10.0!")
-            return
-        }
-
-        println("Enter the fracture: ")
-        val fracture = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
-
-        val mineral = Mineral(name, luster, color, hardness, fracture)
-        addMineral(mineral)
-    }
 
     fun addMineral(mineral: Mineral): Boolean {
         // check if the name of the mineral already exists
-        if (searchMineralByName(mineral.name)) {
+        if (searchMineralByName(mineral.name) != null) {
             println("This mineral '${mineral.name}' already exists.'")
             return false
         }
@@ -55,109 +24,33 @@ object MineralService {
         return true
     }
 
-    /**
-     * Updates a mineral selected by the user.
-     */
-    fun updateMineral() {
-        if (minerals.isEmpty()) {
-            println("No minerals found. Nothing to update!")
-            return
+
+    fun updateMineralAttribute(mineral: Mineral, attribute: String, newValue: String): Mineral? {
+        return when (attribute.lowercase()) {
+            "name"     -> mineral.copy(name = newValue)
+            "color"    -> mineral.copy(color = newValue)
+            "luster"   -> mineral.copy(luster = newValue)
+            "fracture" -> mineral.copy(fracture = newValue)
+            "hardness" -> {
+                val hardness = newValue.toDoubleOrNull()
+                if (hardness != null && hardness in 1.0..10.0)
+                    mineral.copy(hardness = hardness)
+                else null
+            }
+            else -> null
         }
-
-        println("\n----- Update Mineral -----")
-        listMinerals()
-
-        print("Choose a mineral number to update: ")
-        val index = readlnOrNull()?.toIntOrNull()?.minus(1)
-
-        if (index == null || index !in minerals.indices) {
-            println(INVALID_SELECTION)
-            return
-        }
-        val selected = minerals[index]
-
-        println("What do you want to update?")
-        println("1. Name")
-        println("2. Luster")
-        println("3. Color")
-        println("4. Hardness")
-        println("5. Fracture")
-        print(SELECT_OPTION)
-        when (readlnOrNull()?.trim()) {
-            "1" -> {
-                println("Enter a new name: ")
-                val newName = readlnOrNull() ?: return
-                minerals[index] = selected.copy(name = newName)
-            }
-
-            "2" -> {
-                println("Enter new luster: ")
-                val newLuster = readlnOrNull() ?: return
-                minerals[index] = selected.copy(luster = newLuster)
-            }
-
-            "3" -> {
-                println("Enter new color: ")
-                val newColor = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
-                minerals[index] = selected.copy(color = newColor)
-            }
-
-            "4" -> {
-                println("Enter new hardness (1.0 to 10.0): ")
-                val newHardness = readlnOrNull()?.toDoubleOrNull()
-                if (newHardness != null && newHardness in 1.0..10.0) {
-                    minerals[index] = selected.copy(hardness = newHardness)
-                } else {
-                    println("Invalid hardness!")
-                }
-
-            }
-
-            "5" -> {
-                println("Enter new fracture: ")
-                val newFracture = readlnOrNull() ?: return
-                minerals[index] = selected.copy(fracture = newFracture)
-            }
-
-            else -> println(INVALID_SELECTION)
-        }
-
-        println("Mineral '${minerals[index].name}' updated successfully!")
-
     }
 
     /**
      * Deletes a mineral from the list.
      */
-    fun deleteMineral() {
-        if (minerals.isEmpty()) {
-            println("No minerals found. Nothing to delete!")
-            return
+    fun deleteMineral(mineral: Mineral): Boolean {
+        if (mineral in minerals) {
+            minerals.remove(mineral)
+            return true
         }
 
-        println("\n----- Delete Mineral -----")
-        listMinerals()
-
-        print("Choose a mineral number to delete: ")
-        val index = readlnOrNull()?.toIntOrNull()?.minus(1)
-
-        if (index == null || index !in minerals.indices) {
-            println(INVALID_SELECTION)
-            return
-        }
-
-        val selected = minerals[index]
-
-        println("Are you sure you want to delete ${selected.name}?: " +
-                "(yes/no) ")
-        if (readlnOrNull()?.trim() == "yes") {
-            minerals.remove(selected)
-        } else {
-            println("Cancelling...")
-            return
-        }
-
-        println("Delete success!")
+        return false
     }
 
     /**
@@ -192,76 +85,39 @@ object MineralService {
         }
 
         minerals.sortBy { it.name.lowercase() }
-        println("✅ Minerals sorted alphabetically by name.")
+        println("Minerals sorted alphabetically by name.")
         return true
     }
 
     /**
      * Filters minerals based on user input (name, color, hardness, fracture).
      */
-    fun filterMinerals() {
-        if (minerals.isEmpty()) {
-            println("No minerals found. Nothing to filter!")
-            return
+    fun filterMinerals(attribute: String, filter: String): List<Mineral> {
+        return when (attribute.lowercase()) {
+            "name"     -> minerals.filter { it.name.equals(filter, ignoreCase = true) }
+            "color"    -> minerals.filter { it.color.equals(filter, ignoreCase = true) }
+            "fracture" -> minerals.filter { it.fracture.equals(filter, ignoreCase = true) }
+            "hardness" -> {
+                val value = filter.toDoubleOrNull()
+                if (value != null) minerals.filter { it.hardness == value }
+                else emptyList()
+            }
+
+            else -> emptyList()
         }
-
-        println("\n----- Filter Minerals -----")
-        println("What do you want to filter by?")
-        println("1. Name")
-        println("2. Color")
-        println("3. Hardness")
-        println("4. Fracture")
-        print(SELECT_OPTION)
-        val result: List<Mineral> = when (readlnOrNull()?.trim()) {
-            "1" -> {
-                println("Enter a name to filter by: ")
-                val name = readlnOrNull() ?: return
-                minerals.filter { it.name.equals(name, true) }
-            }
-
-            "2" -> {
-                println("Enter a color to filter by: ")
-                val color = readlnOrNull() ?: return
-                minerals.filter { it.color.equals(color, true) }
-            }
-
-            "3" -> {
-                println("Enter a hardness to filter by (1.0 to 10.0): ")
-                val hardness = readlnOrNull()?.toDoubleOrNull()
-                if (hardness != null && hardness in 1.0..10.0) {
-                    minerals.filter { it.hardness == hardness }
-                } else {
-                    println("Invalid hardness!")
-                    return
-                }
-            }
-
-            "4" -> {
-                println("Enter the fracture to filter by: ")
-                val fracture = readlnOrNull() ?: return
-                minerals.filter { it.fracture.equals(fracture, true) }
-            }
-
-            else -> {
-                println(INVALID_SELECTION)
-                return
-            }
-        }
-
-        listMinerals(result)
     }
 
     /**
      * Searches for a mineral by name and displays its information.
      */
-    fun searchMineralByName(mineralName: String): Boolean {
+    fun searchMineralByName(mineralName: String): Mineral? {
         for (mineral in minerals) {
             if (mineral.name.equals(mineralName, ignoreCase = true)) {
-                return true
+                return mineral
             }
         }
 
-        return false
+        return null
     }
 
     /**
@@ -270,7 +126,22 @@ object MineralService {
     fun getAll(): List<Mineral> = minerals
 
     /**
+     *
+     */
+    fun setAll(newList: List<Mineral>) {
+        clearAll()
+        minerals.addAll(newList)
+    }
+
+    /**
      * Clears all the minerals.
      */
     fun clearAll() = minerals.clear()
+
+    /**
+     * Check if there is any minerals in the list.
+     *
+     * @return Boolean True
+     */
+    fun isEmpty() = minerals.isEmpty()
 }
