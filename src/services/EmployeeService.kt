@@ -74,7 +74,11 @@ object EmployeeService {
     }
 
     fun addEmployee(employee: Employee): Boolean {
-        val employee = searchEmployeeByFullName(employee.firstName, employee.lastName)
+        val employee = searchEmployeeByFullName(
+            employee.firstName,
+            employee.lastName
+        )
+
         if (employee == null) {
             println("A employee with this first and last name already exists!")
             return false
@@ -93,6 +97,7 @@ object EmployeeService {
             println("No employees found. Nothing to update!")
             return
         }
+
         println("Please enter the ID of the employee you want to update: ")
         val id = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
         val employee = searchEmployeeById(id) ?: return
@@ -105,55 +110,20 @@ object EmployeeService {
         println("4. Work schedule")
         println("5. Hourly wage")
         print("Please enter a number from the options above: ")
-        when (readlnOrNull()?.trim()) {
-            "1" -> {
-                println("Enter new first name (leave blank to keep '${employee.firstName}'): ")
-                val newFirst = readlnOrNull()?.takeIf { it.isNotBlank() } ?: employee.firstName
-
-                println("Enter new last name (leave blank to keep '${employee.lastName}'): ")
-                val newLast = readlnOrNull()?.takeIf { it.isNotBlank() } ?: employee.lastName
-
-                // check for duplicates before accepting the new name
-                if (searchEmployeeByFullName(newFirst, newLast) == null) {
-                    println("An employee with that full name already exists!")
-                    return
-                }
-
-                val updatedName = employee.copy(firstName = newFirst, lastName = newLast)
-                employees[employees.indexOf(employee)] = updatedName
-                println(" Name updated successfully!")
-
+        val updated: Employee? = when (readlnOrNull()?.trim()) {
+            "1" -> EmployeeUpdater.updateName(employee)
+            "2" -> EmployeeUpdater.updatePhone(employee)
+            "3" -> EmployeeUpdater.updateLocation(employee)
+            "4" -> EmployeeUpdater.updateWorkSchedule(employee)
+            "5" -> EmployeeUpdater.updateHourlyWage(employee)
+            else -> {
+                println("Invalid selection!")
+                return
             }
+        }
 
-            "2" -> {
-                println("Enter new phone number: ")
-                val newPhone = readlnOrNull()?.takeIf { it.isNotBlank() } ?: employee.phone
-
-                // check if the phone number exists:
-                if (employees.any { it.phone == newPhone && it.id != employee.id }) {
-                    println("An employee with that phone number already exists!")
-                    return
-                }
-                val updatedEmployee = employee.copy(phone = newPhone)
-                employees[employees.indexOf(employee)] = updatedEmployee
-                println("Phone number updated successfully to ${employee.phone}")
-            }
-
-            "3" -> {
-                // TODO: implement 'update location'
-            }
-
-            "4" -> {
-                // TODO: implement 'update work schedule'
-            }
-
-            "5" -> {
-                println("Enter the new hourly wage for ${employee.firstName} ${employee.lastName}: ")
-                val newHourlyWage = readlnOrNull()?.toDoubleOrNull()?.takeIf { it > 0 } ?: return
-                println("Hourly wage updated successfully to: $newHourlyWage")
-            }
-
-            else -> println("Invalid selection!")
+        updated?.let {
+            employees[employees.indexOf(employee)] = it
         }
     }
 
@@ -310,6 +280,19 @@ object EmployeeService {
     fun searchEmployeeByFullName(fName: String, lName: String): Employee? {
         for (employee in employees) {
             if (employee.firstName == fName && employee.lastName == lName) {
+                return employee
+            }
+        }
+
+        return null
+    }
+
+    /**
+     * Search for an employee by phone number
+     */
+    fun searchEmployeeByPhoneNumber(phoneNumber: String): Employee? {
+        for (employee in employees) {
+            if (employee.phone == phoneNumber) {
                 return employee
             }
         }
