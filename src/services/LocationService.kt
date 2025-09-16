@@ -12,6 +12,13 @@ object LocationService {
     private val locations = mutableListOf<Location>()
 
 
+    /**
+     * Updates a specific attribute of a location.
+     *
+     * @param location The location to update
+     * @param attribute The attribute to change/update.
+     * @param newValue The new value to add.
+     */
     fun updateLocationAttribute(location: Location, attribute: String, newValue: String,): Location? {
         return when (attribute.lowercase()) {
             "name" -> location.copy(name = newValue)
@@ -43,6 +50,9 @@ object LocationService {
      * removes the location from the internal list if confirmed.
      *
      * If the list is empty or the selection is invalid, the operation is cancelled.
+     *
+     * @param location The location to delete.
+     * @return Boolean True if deletion is successful, false otherwise.
      */
     fun deleteLocation(location: Location): Boolean {
         if (location in locations) {
@@ -117,7 +127,9 @@ object LocationService {
     }
 
     /**
+     * Replaces all stored locations with a new list.
      *
+     *  @param newList The list of locations to set as the new state.
      */
     fun setAll(newList: List<Location>) {
         clearAll()
@@ -131,6 +143,11 @@ object LocationService {
      */
     fun getAll(): List<Location> = locations
 
+    /**
+     * Checks if the location list is empty
+     *
+     * @return Boolean True if it is empty, false otherwise.
+     */
     fun isEmpty() = locations.isEmpty()
 
 

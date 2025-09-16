@@ -5,8 +5,23 @@ import services.LocationService
 import utils.INVALID_SELECTION
 import utils.SELECT_OPTION
 
+/**
+ * Handles the user interaction for managing locations via the console menu.
+ *
+ * Provides options to:
+ * - List all registered locations
+ * - Add a new location
+ * - Update existing location details
+ * - Delete a location
+ * - Search for a location by name
+ *
+ * Relies on LocationService for data operations.
+ */
 object LocationMenuHandler {
 
+    /**
+     * Displays the location menu and routes user input to the correct action.
+     */
     fun locationMenu() {
         while (true) {
             println("\n===== Location Menu =====")
@@ -124,7 +139,10 @@ object LocationMenuHandler {
     }
 
 
-
+    /**
+     * Deletes a location based on user input.
+     * Searches by name and removes the location if found.
+     */
     fun deleteLocation() {
         if (LocationService.isEmpty()) {
             println("No locations found. Nothing to delete!")
@@ -151,8 +169,10 @@ object LocationMenuHandler {
         }
     }
 
-
-
+    /**
+     * Searches and displays details for a location by name.
+     * Also prints associated minerals if any are registered.
+     */
     private fun searchLocation() {
         println("\n----- Search for Location -----")
         print("Please enter the name of the location to search for: ")

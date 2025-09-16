@@ -14,6 +14,7 @@ object EmployeeUpdater {
     /**
      * Updates the first and/or last name of an employee.
      *
+     * @param employee The employee to update.
      * @return Updated employee or null if no change was made.
      */
     fun updateName(employee: Employee): Employee? {
@@ -37,6 +38,7 @@ object EmployeeUpdater {
     /**
      * Updates the employee's phone number.
      *
+     * @param employee The employee to update.
      * @return Updated employee or null if no change was made.
      */
     fun updatePhone(employee: Employee): Employee? {
@@ -57,6 +59,7 @@ object EmployeeUpdater {
     /**
      * Updates the employee's list of assigned locations.
      *
+     * @param employee The employee to update.
      * @return Updated employee or null if no valid input was given.
      */
     fun updateLocation(employee: Employee): Employee? {
@@ -84,6 +87,7 @@ object EmployeeUpdater {
     /**
      * Updates the employee's weekly work schedule.
      *
+     * @param employee The employee to update.
      * @return Updated employee with modified schedule.
      */
     fun updateWorkSchedule(employee: Employee): Employee? {
@@ -106,6 +110,7 @@ object EmployeeUpdater {
     /**
      * Updates the employee's hourly wage.
      *
+     * @param employee The employee to update.
      * @return Updated employee or null if input is invalid.
      */
     fun updateHourlyWage(employee: Employee): Employee? {

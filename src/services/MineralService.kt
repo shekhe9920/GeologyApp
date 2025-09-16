@@ -12,6 +12,12 @@ object MineralService {
     private val minerals = mutableListOf<Mineral>()
 
 
+    /**
+     * Adds a new mineral to the list if it does not already exist.
+     *
+     * @param mineral The mineral to be added.
+     * @return True if the mineral was added, false if it already exists.
+     */
     fun addMineral(mineral: Mineral): Boolean {
         // check if the name of the mineral already exists
         if (searchMineralByName(mineral.name) != null) {
@@ -24,7 +30,14 @@ object MineralService {
         return true
     }
 
-
+    /**
+     * Returns a copy of the given mineral with one updated attribute.
+     *
+     * @param mineral The original mineral to update.
+     * @param attribute The name of the attribute to update (e.g., "name", "hardness").
+     * @param newValue The new value to set.
+     * @return A new Mineral instance with the updated attribute, or null if invalid.
+     */
     fun updateMineralAttribute(mineral: Mineral, attribute: String, newValue: String): Mineral? {
         return when (attribute.lowercase()) {
             "name"     -> mineral.copy(name = newValue)
@@ -42,7 +55,10 @@ object MineralService {
     }
 
     /**
-     * Deletes a mineral from the list.
+     * Removes a mineral from the list.
+     *
+     * @param mineral The mineral to remove.
+     * @return True if the mineral was found and removed, false otherwise.
      */
     fun deleteMineral(mineral: Mineral): Boolean {
         if (mineral in minerals) {
@@ -54,7 +70,9 @@ object MineralService {
     }
 
     /**
-     * Lists all minerals.
+     * Prints a formatted list of minerals.
+     *
+     * @param list The list of minerals to display (defaults to the full list).
      */
     fun listMinerals(list: List<Mineral> = minerals) {
         if (minerals.isEmpty()) {
@@ -76,7 +94,9 @@ object MineralService {
     }
 
     /**
-     * Sorts minerals alphabetically by name.
+     * Sorts the minerals alphabetically by name.
+     *
+     * @return True if sorting was performed, false if the list is empty.
      */
     fun sortMineralsByName(): Boolean {
         if (minerals.isEmpty()) {
@@ -90,7 +110,11 @@ object MineralService {
     }
 
     /**
-     * Filters minerals based on user input (name, color, hardness, fracture).
+     * Filters minerals by a specified attribute and value.
+     *
+     * @param attribute The attribute to filter by ("name", "color", "hardness", or "fracture").
+     * @param filter The value to match.
+     * @return A list of minerals matching the filter.
      */
     fun filterMinerals(attribute: String, filter: String): List<Mineral> {
         return when (attribute.lowercase()) {
@@ -108,7 +132,10 @@ object MineralService {
     }
 
     /**
-     * Searches for a mineral by name and displays its information.
+     * Searches for a mineral by its name.
+     *
+     * @param mineralName The name to search for.
+     * @return The matching mineral, or null if not found.
      */
     fun searchMineralByName(mineralName: String): Mineral? {
         for (mineral in minerals) {
@@ -121,12 +148,14 @@ object MineralService {
     }
 
     /**
-     * Returns the internal list of minerals (read-only).
+     * Returns a read-only list of all minerals.
      */
     fun getAll(): List<Mineral> = minerals
 
     /**
+     * Replaces all existing minerals with a new list.
      *
+     * @param newList The list of minerals to set.
      */
     fun setAll(newList: List<Mineral>) {
         clearAll()
@@ -134,14 +163,14 @@ object MineralService {
     }
 
     /**
-     * Clears all the minerals.
+     * Removes all minerals from the list.
      */
     fun clearAll() = minerals.clear()
 
     /**
-     * Check if there is any minerals in the list.
+     * Checks if the mineral list is empty.
      *
-     * @return Boolean True
+     * @return True if empty, false otherwise.
      */
     fun isEmpty() = minerals.isEmpty()
 }

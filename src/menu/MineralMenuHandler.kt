@@ -7,6 +7,18 @@ import services.MineralService.updateMineralAttribute
 import utils.INVALID_SELECTION
 import utils.SELECT_OPTION
 
+/**
+ * Handles the mineral management menu in the application.
+ *
+ * Provides functionalities for:
+ * - Listing minerals (including filtering and sorting)
+ * - Adding new minerals via user input
+ * - Updating existing minerals
+ * - Deleting minerals
+ * - Searching for minerals by name
+ *
+ * This object communicates with [MineralService] to perform operations.
+ */
 object MineralMenuHandler {
 
     /**
@@ -67,6 +79,12 @@ object MineralMenuHandler {
         addMineral(mineral)
     }
 
+    /**
+     * Displays listing options for minerals:
+     * - List all
+     * - Filter by attribute
+     * - Sort by name
+     */
     private fun listMinerals() {
         println("\n----- List Minerals -----")
         println("1. List all minerals")
@@ -82,6 +100,10 @@ object MineralMenuHandler {
 
     }
 
+    /**
+     * Filters minerals by a selected attribute (name, color, hardness, or fracture).
+     * Displays only matching minerals.
+     */
     fun filterMinerals() {
         if (MineralService.isEmpty()) {
             println("No minerals found. Nothing to list!")
@@ -121,6 +143,9 @@ object MineralMenuHandler {
         }
     }
 
+    /**
+     * Searches for a mineral by its name and displays full details if found.
+     */
     private fun searchForMineral() {
         println("\n----- Search for Mineral -----")
         println("Please enter the name if the mineral to search for: ")
@@ -142,6 +167,10 @@ object MineralMenuHandler {
 
     }
 
+    /**
+     * Allows the user to update a specific attribute of a selected mineral.
+     * Displays available minerals, lets user pick one, and apply changes.
+     */
     fun updateMineral() {
         val minerals = MineralService.getAll().toMutableList()
         if (minerals.isEmpty()) {
@@ -195,9 +224,9 @@ object MineralMenuHandler {
         }
     }
 
-
     /**
-     * Deletes a mineral from the list.
+     * Deletes a mineral based on its name.
+     * Confirms success or failure of the operation.
      */
     fun deleteMineral() {
         if (MineralService.isEmpty()) {
@@ -224,6 +253,5 @@ object MineralMenuHandler {
             println("No minerals found. Nothing to delete!")
         }
     }
-
 
 }
