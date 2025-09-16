@@ -1,8 +1,7 @@
 package services
 
-import utils.SELECT_OPTION
-import utils.INVALID_SELECTION
 import models.Location
+import services.MineralService.clearAll
 
 /**
  * Service class for managing geological locations.
@@ -12,75 +11,29 @@ object LocationService {
 
     private val locations = mutableListOf<Location>()
 
-    /**
-     * Allows the user to update a specific field of an existing location.
-     * Prompts for input and replaces the selected value.
-     */
-    fun updateLocation() {
-        if (locations.isEmpty()) {
-            println("Nothing to update! No locations found!")
-            return
+
+    fun updateLocationAttribute(location: Location, attribute: String, newValue: String,): Location? {
+        return when (attribute.lowercase()) {
+            "name" -> location.copy(name = newValue)
+
+            "description" -> location.copy(description = newValue)
+
+            "latitude" -> {
+                val latitude = newValue.toDoubleOrNull()
+                if (latitude != null && latitude in -90.0..90.0) {
+                    location.copy(latitude = latitude)
+                } else null
+            }
+
+            "longitude" -> {
+                val longitude = newValue.toDoubleOrNull()
+                if (longitude != null && longitude in -180.0..180.0) {
+                    location.copy(longitude = longitude)
+                } else null
+            }
+
+            else -> null
         }
-
-        println("\n----- Update Location -----")
-        listLocations()
-
-        print("Choose a location number to update: ")
-        val index = readlnOrNull()?.toIntOrNull()?.minus(1)
-
-        if (index == null || index !in locations.indices) {
-            println(INVALID_SELECTION)
-            return
-        }
-        val selected = locations[index]
-
-        println("What do you want to update?")
-        println("1. Name")
-        println("2. Description")
-        println("3. Latitude")
-        println("4. Longitude")
-        print(SELECT_OPTION)
-        when (readlnOrNull()?.trim()) {
-            "1" -> {
-                println("Enter a new name: ")
-                val newName = readlnOrNull() ?: return
-                locations[index] = selected.copy(name = newName)
-            }
-
-            "2" -> {
-                println("Enter new description: ")
-                val newDesc = readlnOrNull() ?: return
-                locations[index] = selected.copy(description = newDesc)
-            }
-
-            "3" -> {
-                println("Enter new latitude: ")
-                val newLat = readlnOrNull()?.toDoubleOrNull()
-
-                if (newLat != null && newLat in -90.0..90.0) {
-                    locations[index] = selected.copy(latitude = newLat)
-                } else {
-                    println(INVALID_SELECTION)
-                }
-
-            }
-
-            "4" -> {
-                println("Enter new longitude: ")
-                val newLong = readlnOrNull()?.toDoubleOrNull()
-                if (newLong != null && newLong in -180.0..180.0) {
-                    locations[index] = selected.copy(longitude = newLong)
-                } else {
-                    println("Invalid latitude!")
-                }
-
-            }
-
-            else -> println(INVALID_SELECTION)
-        }
-
-        println("Location updated successfully! :D")
-
     }
 
     /**
@@ -91,69 +44,13 @@ object LocationService {
      *
      * If the list is empty or the selection is invalid, the operation is cancelled.
      */
-    fun deleteLocation() {
-        if (locations.isEmpty()) {
-            println("Nothing to delete! No locations found!")
-            return
+    fun deleteLocation(location: Location): Boolean {
+        if (location in locations) {
+            locations.remove(location)
+            return true
         }
 
-        println("\n----- Delete Location -----")
-        listLocations()
-
-        print("Choose a location number to delete: ")
-        val index = readlnOrNull()?.toIntOrNull()?.minus(1)
-
-        if (index == null || index !in locations.indices) {
-            println(INVALID_SELECTION)
-            return
-        }
-
-        val selected = locations[index]
-
-        println("Are you sure you want to delete ${selected.name}?: " +
-                "(yes/no) ")
-        if (readlnOrNull()?.trim() == "yes") {
-            locations.remove(selected)
-        } else {
-            println("Cancelling...")
-            return
-        }
-
-        println("Delete success!")
-    }
-
-    /**
-     * Collects user input from the terminal to create a new location.
-     *
-     * Prompts the user for name, description, latitude, and longitude.
-     * If input is valid, creates a new Location object and adds it to the list.
-     * Rejects duplicates based on name and validates coordinate ranges.
-     */
-    fun addLocationFromUserInput() {
-        println("\n----- Add New Location -----")
-
-        println("Enter location name: ")
-        val name = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
-
-        println("Enter description (optional): ")
-        val description = readlnOrNull().orEmpty()
-
-        println("Enter latitude (-90 to 90): ")
-        val latitude = readlnOrNull()?.toDoubleOrNull()
-        if (latitude == null || latitude !in -90.0..90.0) {
-            println("Invalid latitude!")
-            return
-        }
-
-        println("Enter longitude (-180 to 180): ")
-        val longitude = readlnOrNull()?.toDoubleOrNull()
-        if (longitude == null || longitude !in -180.0..180.0) {
-            println("Invalid longitude!")
-            return
-        }
-
-        val location = Location(name, description, latitude, longitude)
-        addLocation(location)
+        return false
     }
 
 
@@ -165,7 +62,7 @@ object LocationService {
      */
     fun addLocation(location: Location): Boolean {
         // Check if name already exists (case-insensitive)
-        if (searchLocationByName(location.name)) {
+        if (searchLocationByName(location.name) != null) {
             println("This location '${location.name}' already exists.'")
             return false
         }
@@ -180,21 +77,27 @@ object LocationService {
      */
     fun listLocations() {
         if (locations.isEmpty()) {
-            println("Nothing to list!")
+            println(" Nothing to list!")
             return
         }
 
         println("\n----- Registered Locations -----")
-        var index = 0;
-        for (location in locations) {
-            println("${++index}.  " +
-                    "Location: ${location.name} " +
-                    "Latitude: ${location.latitude} " +
-                    "Longitude: ${location.longitude}"
-            )
+        locations.forEachIndexed { index, location ->
+            println("\n${index + 1}. ${location.name}")
+            println("   * Description: ${location.description}")
+            println("   * Latitude   : ${location.latitude}")
+            println("   * Longitude  : ${location.longitude}")
+
+            if (location.minerals.isNotEmpty()) {
+                println("   * Minerals   :")
+                location.minerals.forEachIndexed { i, mineral ->
+                    println("      ${i + 1}. ${mineral.name} (${mineral.color}, hardness: ${mineral.hardness})")
+                }
+            } else {
+                println("   * Minerals   : None")
+            }
         }
     }
-
 
     /**
      * Checks if a location with the given name exists (case-insensitive).
@@ -202,15 +105,23 @@ object LocationService {
      * @param locationName The name of the location to search for.
      * @return true if found, false otherwise.
      */
-    fun searchLocationByName(locationName: String): Boolean {
+    fun searchLocationByName(locationName: String): Location? {
         for (location in locations) {
             if (location.name.equals(locationName, ignoreCase = true)) {
-                return true
+                return location
             }
 
         }
 
-        return false;
+        return null
+    }
+
+    /**
+     *
+     */
+    fun setAll(newList: List<Location>) {
+        clearAll()
+        locations.addAll(newList)
     }
 
     /**
@@ -219,5 +130,8 @@ object LocationService {
      * @return a list containing all current Location objects.
      */
     fun getAll(): List<Location> = locations
+
+    fun isEmpty() = locations.isEmpty()
+
 
 }
