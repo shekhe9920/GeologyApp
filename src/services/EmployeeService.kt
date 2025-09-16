@@ -15,65 +15,11 @@ object EmployeeService {
     private val employees = mutableListOf<Employee>()
 
     /**
-     * Adds a new employee (from user input).
+     * Adds a new employee to the list of employees.
+     *
+     * @param employee An employee object.
+     * @return Boolean True if its able to add the employee, false otherwise.
      */
-    fun addEmployeeFromUserInput() {
-        println("\n----- Add New Employee -----")
-
-        // Cheking if there are any available location to add this new employee:
-        val allocations = LocationService.getAll()
-        if (allocations.isEmpty()) {
-            println("No available locations to assign!")
-            return
-        }
-
-        println("Choose a location(s) for the employee(s) (comma-separated numbers): ")
-        for (i in allocations.indices) {
-            val loc = allocations[i]
-            println("${i + 1}. ${loc.name}")
-        }
-
-        val locationIndexes = readlnOrNull()
-            ?.split(",")
-            ?.mapNotNull { it.trim().toIntOrNull()?.minus(1) }
-            ?.filter { it in allocations.indices }
-            ?: return
-
-        val selectedLocation = locationIndexes.map { allocations[it] }.toMutableList()
-
-        println("Enter the first name: ")
-        val fName = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
-
-        println("Enter the last name: ")
-        val lName = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
-
-        println("Enter the phone number: ")
-        val phone = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
-
-        // work schedule:
-        val days = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday")
-        val schedule = mutableMapOf<String, String>()
-        for (day in days) {
-            println("Enter work hours for $day (e.g., 08:00–16:00), or leave blank if not working:")
-            val hours = readlnOrNull()?.takeIf { it.isNotBlank() }
-            if (hours != null) {
-                schedule[day] = hours
-            }
-        }
-
-        println("Enter the hourly wage: ")
-        val hWage = readlnOrNull()?.toDoubleOrNull()?.takeIf { it > 0 } ?: return
-
-        val id = java.util.UUID.randomUUID().toString()
-
-        val employee = Employee(
-            id,fName, lName, phone,
-            selectedLocation, schedule, hWage
-        )
-
-        addEmployee(employee)
-    }
-
     fun addEmployee(employee: Employee): Boolean {
         val employee = searchEmployeeByFullName(
             employee.firstName,
@@ -181,6 +127,9 @@ object EmployeeService {
         }
     }
 
+    /**
+     * Retrieves all employees that works in a specific location.
+     */
     fun listEmployeesByLocation() {
         val locations = LocationService.getAll()
         if (locations.isEmpty()) {
@@ -216,6 +165,8 @@ object EmployeeService {
 
     /**
      * Sorts employees alphabetically by last name.
+     *
+     * @return Boolean False if there is no employees, true if the list was filtered.
      */
     fun sortEmployeesByLastName(): Boolean {
         if (employees.isEmpty()) {
@@ -229,6 +180,9 @@ object EmployeeService {
 
     /**
      * Returns employees working at a specific location.
+     *
+     * @param location The location to filter by.
+     * @return filteredEmployees All employees working on that location.
      */
     fun getEmployeesByLocation(location: Location): List<Employee> {
         if (employees.isEmpty()) {
@@ -249,6 +203,9 @@ object EmployeeService {
 
     /**
      * Calculates and prints monthly salary for a selected employee.
+     *
+     * @param employeeId ID of the employee.
+     * @return monthlySalary Monthly salary of that employee.
      */
     fun calculateMonthlySalaryForEmployee(id: String): Double {
         val employee = searchEmployeeById(id)
@@ -270,44 +227,10 @@ object EmployeeService {
     }
 
     /**
-     * Calculates and prints monthly salaries for all employees.
-     */
-    fun calculateMonthlySalariesForAll() {
-        println("\n----- Retrieve Monthly Salaries -----")
-        println("Select one of these two options:")
-        println("1. Specific employee")
-        println("2. All employees")
-        print(SELECT_OPTION)
-
-        when(readlnOrNull()?.trim()) {
-            "1" -> {
-                println("Enter the ID of the employee: ")
-                val id = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
-                val employee = searchEmployeeById(id)
-                if (employee == null) {
-                    println("No employee found with ID: $id")
-                    return
-                }
-
-                val monthlySalary = calculateMonthlySalaryForEmployee(id)
-                println("\t The monthly salary of ${employee.firstName} ${employee.lastName}: $monthlySalary")
-            }
-
-            "2" -> {
-                println("Monthly salary of all employees: ")
-                for (employee in employees) {
-                    println(" (${employee.id}) ${employee.firstName} ${employee.lastName}: " +
-                            "${calculateMonthlySalaryForEmployee(employee.id)}")
-
-                }
-            }
-
-            else -> println(INVALID_SELECTION)
-        }
-    }
-
-    /**
      * Checks if an employee with given ID already exists.
+     *
+     * @param employeeId ID of the employee to find.
+     * @return employee The employee that it searched for, null otherwise.
      */
     fun searchEmployeeById(employeeId: String): Employee? {
         for (employee in employees) {
@@ -319,6 +242,13 @@ object EmployeeService {
         return null
     }
 
+    /**
+     * Searches for employee by full name.
+     *
+     * @param fName First name of the employee
+     * @param lName Last name of hte employee
+     * @return employee The employee that it searched for, null otherwise.
+     */
     fun searchEmployeeByFullName(fName: String, lName: String): Employee? {
         for (employee in employees) {
             if (employee.firstName == fName && employee.lastName == lName) {
@@ -331,6 +261,9 @@ object EmployeeService {
 
     /**
      * Search for an employee by phone number
+     *
+     * @param phoneNumber The phone nr of the employee to search for.
+     * @return employee The employee that it searched for, null otherwise.
      */
     fun searchEmployeeByPhoneNumber(phoneNumber: String): Employee? {
         for (employee in employees) {
@@ -346,4 +279,9 @@ object EmployeeService {
      * Returns all registered employees.
      */
     fun getAll(): List<Employee> = employees
+
+    /**
+     * Returns total of employees.
+     */
+    fun totalEmployees(): Int = employees.size
 }

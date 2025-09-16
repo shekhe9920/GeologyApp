@@ -1,8 +1,12 @@
 package menu
 
+import models.Employee
 import utils.SELECT_OPTION
 import utils.INVALID_SELECTION
 import services.EmployeeService
+import services.EmployeeService.addEmployee
+import services.EmployeeService.calculateMonthlySalaryForEmployee
+import services.LocationService
 
 /**
  * Handles all employee-related menu interactions in the system.
@@ -29,7 +33,7 @@ object EmployeeMenuHandler {
             when (readlnOrNull()?.trim()) {
                 "0" -> return
                 "1" -> listEmployees()
-                "2" -> EmployeeService.addEmployeeFromUserInput()
+                "2" -> addEmployeeFromUserInput()
                 "3" -> EmployeeService.updateEmployee()
                 "4" -> EmployeeService.deleteEmployee()
                 "5" -> monthlySalary()
@@ -38,6 +42,66 @@ object EmployeeMenuHandler {
                 else -> println(INVALID_SELECTION)
             }
         }
+    }
+
+    /**
+     * Adds a new employee (from user input).
+     */
+    fun addEmployeeFromUserInput() {
+        println("\n----- Add New Employee -----")
+
+        // Checking if there are any available location to add this new employee:
+        val allocations = LocationService.getAll()
+        if (allocations.isEmpty()) {
+            println("No available locations to assign!")
+            return
+        }
+
+        println("Choose a location(s) for the employee(s) (comma-separated numbers): ")
+        for (i in allocations.indices) {
+            val loc = allocations[i]
+            println("${i + 1}. ${loc.name}")
+        }
+
+        val locationIndexes = readlnOrNull()
+            ?.split(",")
+            ?.mapNotNull { it.trim().toIntOrNull()?.minus(1) }
+            ?.filter { it in allocations.indices }
+            ?: return
+
+        val selectedLocation = locationIndexes.map { allocations[it] }.toMutableList()
+
+        println("Enter the first name: ")
+        val fName = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
+
+        println("Enter the last name: ")
+        val lName = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
+
+        println("Enter the phone number: ")
+        val phone = readlnOrNull()?.takeIf { it.isNotBlank() } ?: return
+
+        // work schedule:
+        val days = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday")
+        val schedule = mutableMapOf<String, String>()
+        for (day in days) {
+            println("Enter work hours for $day (e.g., 08:00–16:00), or leave blank if not working:")
+            val hours = readlnOrNull()?.takeIf { it.isNotBlank() }
+            if (hours != null) {
+                schedule[day] = hours
+            }
+        }
+
+        println("Enter the hourly wage: ")
+        val hWage = readlnOrNull()?.toDoubleOrNull()?.takeIf { it > 0 } ?: return
+
+        val id = java.util.UUID.randomUUID().toString()
+
+        val employee = Employee(
+            id,fName, lName, phone,
+            selectedLocation, schedule, hWage
+        )
+
+        addEmployee(employee)
     }
 
     /**
@@ -132,14 +196,18 @@ object EmployeeMenuHandler {
                     println("Invalid ID!")
                     return
                 }
-                val monthlyWage = EmployeeService.calculateMonthlySalaryForEmployee(id)
-                println("(${employee.id}) " +
-                        "${employee.firstName} ${employee.lastName}: " +
-                        "Monthly Wage = $monthlyWage")
+                val monthlySalary = calculateMonthlySalaryForEmployee(id)
+                println("\t The monthly salary of ${employee.firstName} ${employee.lastName}: $monthlySalary")
             }
 
             "2" -> {
-                EmployeeService.calculateMonthlySalariesForAll()
+                println("Monthly salary of all employees: ")
+                for (employee in EmployeeService.getAll()) {
+                    println(
+                        " (${employee.id}) ${employee.firstName} ${employee.lastName}: " +
+                                "${calculateMonthlySalaryForEmployee(employee.id)}"
+                    )
+                }
             }
 
             else -> {
@@ -149,6 +217,8 @@ object EmployeeMenuHandler {
         }
 
     }
+
+
 
 
 }
