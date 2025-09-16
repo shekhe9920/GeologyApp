@@ -2,8 +2,6 @@ package menu
 
 import models.Location
 import services.LocationService
-import services.LocationService.isEmpty
-import services.MineralService
 import utils.INVALID_SELECTION
 import utils.SELECT_OPTION
 
@@ -67,6 +65,7 @@ object LocationMenuHandler {
         LocationService.addLocation(location)
     }
 
+
     /**
      * Allows the user to update a specific field of an existing location.
      * Prompts for input and replaces the selected value.
@@ -124,6 +123,8 @@ object LocationMenuHandler {
         println("Location updated successfully!")
     }
 
+
+
     fun deleteLocation() {
         if (LocationService.isEmpty()) {
             println("No locations found. Nothing to delete!")
@@ -150,6 +151,8 @@ object LocationMenuHandler {
         }
     }
 
+
+
     private fun searchLocation() {
         println("\n----- Search for Location -----")
         print("Please enter the name of the location to search for: ")
@@ -175,4 +178,6 @@ object LocationMenuHandler {
             println(" Could not find a location named '$name'.")
         }
     }
+
+
 }

@@ -1,5 +1,10 @@
+import data.SampleData
 import menu.MenuHandler
 
 fun main() {
-    MenuHandler.startMainMenu()
+
+    SampleData.initSampleData() // for test
+
+    MenuHandler.mainMenu()
+
 }
