@@ -16,6 +16,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.geologyappgui.models.Mineral
 
+/**
+ * Displays the details of a single mineral inside a styled card.
+ * Also includes a delete button to remove the mineral.
+ *
+ * @param mineral The Mineral object to display.
+ * @param onDelete Callback triggered when the delete button is pressed.
+ */
 @Composable
 fun MineralCard(mineral: Mineral, onDelete: (Mineral) -> Unit) {
     Card(
@@ -25,6 +32,7 @@ fun MineralCard(mineral: Mineral, onDelete: (Mineral) -> Unit) {
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
     ) {
         Column(modifier = Modifier.padding(12.dp)) {
+            // Display the mineral's attributes
             Text(text = "Name: ${mineral.name}", style = MaterialTheme.typography.titleMedium)
             Text(text = "Luster: ${mineral.luster}", style = MaterialTheme.typography.bodyMedium)
             Text(text = "Color: ${mineral.color}", style = MaterialTheme.typography.bodyMedium)
@@ -33,9 +41,9 @@ fun MineralCard(mineral: Mineral, onDelete: (Mineral) -> Unit) {
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // DELETE
+            // Delete button to remove this mineral from the list
             Button(
-                onClick = { onDelete(mineral) },
+                onClick = { onDelete(mineral) }, // Triggers callback with this specific mineral
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                 modifier = Modifier
                     .fillMaxWidth()
@@ -46,4 +54,3 @@ fun MineralCard(mineral: Mineral, onDelete: (Mineral) -> Unit) {
         }
     }
 }
-

@@ -20,6 +20,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
+/**
+ * A reusable search bar component with:
+ * - A dropdown menu to select which field to search by (e.g., Name, Color, Fracture).
+ * - A text field for entering the search query.
+ *
+ * @param selectedField The currently selected field from the dropdown menu.
+ * @param onFieldChange Callback when the user selects a different field.
+ * @param expanded Boolean indicating if the dropdown menu is open.
+ * @param onExpandedChange Callback to toggle the dropdown menu open/closed.
+ * @param searchQuery Current value of the search text field.
+ * @param onQueryChange Callback when the text in the search field changes.
+ */
 @Composable
 fun SearchBar(
     selectedField: String,
@@ -30,22 +42,27 @@ fun SearchBar(
     onQueryChange: (String) -> Unit
 ) {
     Column {
+        // Row contains the "Search by" label and the dropdown selector
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Search by: ")
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(8.dp)) // Small gap between label and button
 
             Box {
+                // Button shows the currently selected filter option
                 Button(onClick = { onExpandedChange(true) }) {
                     Text(selectedField)
                 }
+
+                // Dropdown menu with available filter fields
                 DropdownMenu(
                     expanded = expanded,
-                    onDismissRequest = { onExpandedChange(false) }
+                    onDismissRequest = { onExpandedChange(false) } // Close menu when clicked outside
                 ) {
                     listOf("Name", "Color", "Fracture").forEach { option ->
                         DropdownMenuItem(
                             text = { Text(option) },
                             onClick = {
+                                // Update the selected field and close the dropdown
                                 onFieldChange(option)
                                 onExpandedChange(false)
                             }
@@ -55,16 +72,18 @@ fun SearchBar(
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(16.dp)) // Space between dropdown and search field
 
+        // Text field where the user can type their search query
         OutlinedTextField(
             value = searchQuery,
-            onValueChange = onQueryChange,
+            onValueChange = onQueryChange, // Triggered whenever text changes
             label = { Text("Search for mineral") },
             leadingIcon = {
+                // Adds a search icon at the start of the text field
                 Icon(Icons.Default.Search, contentDescription = "Search icon")
             },
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth() // Makes the search field span full width
         )
     }
 }
