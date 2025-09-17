@@ -1,6 +1,14 @@
-/build
-.idea/deploymentTargetSelector.xml
+# Gradle
 .gradle/
 build/
-local.properties
+
+# IntelliJ/Android Studio
+.idea/
 *.iml
+
+# Local configuration
+local.properties
+
+# Logs and temp files
+*.log
+*.tmp
