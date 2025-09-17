@@ -63,3 +63,7 @@ This sketch shows the design of a mobile screen for searching minerals in the ap
 Created by Karwan Shekhe
 
 This project is a simple console-based geology application built in Kotlin. It allows users to manage data related to employees, minerals, and locations. It was developed as part of an **obligatory assignment** in the _Mobile Programming_ course at NTNU (PROG2007).
+
+This project contains two parts:
+- `src/` – CLI version (Task 1)
+- `gui/` – Android Compose version (Task 2)
