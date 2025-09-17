@@ -53,6 +53,13 @@ When launching, the app auto-loads sample data (1 employee, 2 locations, 2 miner
 
 ---
 
+## Task 2: Jetpack Compose UI Sketch
+
+This sketch shows the design of a mobile screen for searching minerals in the app:
+
+![Mineral Search Sketch](src/assets/mineral_search_sketch.png)
+
+---
 Created by Karwan Shekhe
 
 This project is a simple console-based geology application built in Kotlin. It allows users to manage data related to employees, minerals, and locations. It was developed as part of an **obligatory assignment** in the _Mobile Programming_ course at NTNU (PROG2007).
