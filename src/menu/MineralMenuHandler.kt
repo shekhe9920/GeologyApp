@@ -138,7 +138,7 @@ object MineralMenuHandler {
         } else {
             println("\n--- Filtered Minerals ---")
             filtered.forEachIndexed { index, mineral ->
-                println("${index + 1}. ${mineral.name} (${mineral.color}, hardness: ${mineral.hardness})")
+                println("${index + 1}. Name: ${mineral.name} (color: ${mineral.color}, hardness: ${mineral.hardness})")
             }
         }
     }
@@ -158,8 +158,9 @@ object MineralMenuHandler {
             println("Name: ${mineral.name}, " +
                     "Luster: ${mineral.luster}, " +
                     "Color: ${mineral.color}, " +
-                    "Hardness: ${mineral.hardness}" +
-                    "Fracture: , Luster: ${mineral.fracture}"
+                    "Hardness: ${mineral.hardness} " +
+                    "Fracture: , " +
+                    "Luster: ${mineral.fracture}"
             )
         } else {
             println("Could not find $name")

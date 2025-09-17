@@ -84,7 +84,7 @@ object MineralService {
         var index = 0
         for (mineral in list) {
             println("${++index}.  " +
-                    "Location: ${mineral.name} " +
+                    "Name: ${mineral.name} " +
                     "Luster: ${mineral.luster} " +
                     "Color: ${mineral.color}" +
                     "Hardness: ${mineral.hardness} " +
